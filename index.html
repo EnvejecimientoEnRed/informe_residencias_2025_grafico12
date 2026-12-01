@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -264,20 +263,13 @@
 // -------------------------------------------------
 
 window.addEventListener("message", function(event) {
-
     if (typeof event.data["datawrapper-height"] !== "undefined") {
-
         const iframes = document.querySelectorAll("iframe");
-
         for (const chartId in event.data["datawrapper-height"]) {
-
             for (let i = 0; i < iframes.length; i++) {
-
                 if (iframes[i].contentWindow === event.source) {
-
                     iframes[i].style.height =
                         event.data["datawrapper-height"][chartId] + "px";
-
                 }
             }
         }
@@ -299,9 +291,9 @@ window.addEventListener("message", function(event) {
 
 const mapas = {
 
-    provincias: "https://datawrapper.dwcdn.net/9lvpe/1/",
+    "provincia": "https://datawrapper.dwcdn.net/9lvpe/1/",
 
-    "ccaa": "https://datawrapper.dwcdn.net/5IEXe/3/",
+    "ccaa": "https://datawrapper.dwcdn.net/5IEXe/2/",
 
 };
 
