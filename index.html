@@ -1,0 +1,339 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Plazas residenciales por cada 100 personas de 65 y más años</title>
+
+<!-- =================================================
+     1. ESTILOS GENERALES DE LA PÁGINA (CSS)
+
+     Define la apariencia visual de la página:
+     tipografía, colores, márgenes, dimensiones,
+     distribución de los elementos y botones.
+================================================== -->
+
+<style>
+
+    /* Configuración general del documento */
+    body {
+        font-family: Arial, sans-serif;
+        margin: 0;
+        padding: 10px 20px;
+        background: #ffffff;
+        color: #333333;
+    }
+
+    /* CONTENEDOR PRINCIPAL
+       Centra el contenido y limita su anchura máxima
+       para evitar que se extienda demasiado en pantallas grandes. */
+    .contenedor {
+        max-width: 1100px;
+        margin: auto;
+    }
+
+    /* Título principal */
+    h1 {
+        font-size: 25px;
+        margin-bottom: 10px;
+    }
+
+    /* CABECERA
+       Organiza el título, el subtítulo y el logotipo.
+       El bloque de texto queda a la izquierda y el logo a la derecha. */
+    .cabecera {
+        margin-top: 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        margin-bottom: 10px;
+    }
+
+    /* Ajustes del título dentro de la cabecera */
+    .cabecera h1 {
+        margin: 0 0 10px 0;
+    }
+
+    /* Subtítulo o fecha de referencia de los datos */
+    .cabecera h4 {
+        margin: 0;
+        font-weight: normal;
+        color: #666666;
+    }
+
+    /* Dimensiones máximas del logotipo */
+    .cabecera img {
+        max-width: 147px;
+        max-height: 87px;
+        object-fit: contain;
+    }
+
+    /* TEXTO DESCRIPTIVO
+       Breve instrucción para explicar al usuario
+       cómo interactuar con los mapas. */
+    .descripcion {
+        color: #666666;
+        margin-bottom: 18px;
+    }
+
+    /* BOTONES DE SELECCIÓN
+       Organiza los botones que permiten cambiar
+       entre las distintas categorías de tamaño. */
+    .botones {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px;
+        margin-bottom: 18px;
+    }
+
+    /* Apariencia general de los botones */
+    .botones button {
+        padding: 8px 14px;
+        border: 1px solid #d5d5d5;
+        border-radius: 4px;
+        background: #eeeeee;
+        color: #444444;
+        font-size: 13px;
+        font-weight: normal;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+    /* Cambio de color al pasar el cursor sobre un botón */
+    .botones button:hover {
+        background: #dddddd;
+    }
+
+    /* BOTÓN ACTIVO
+       Identifica visualmente la categoría seleccionada
+       mediante un fondo más oscuro y texto en negrita. */
+    .botones button.activo {
+        background: #d0d0d0;
+        color: #222222;
+        border-color: #bcbcbc;
+        font-weight: bold;
+    }
+
+    /* CONTENEDOR DEL MAPA */
+    .mapa {
+        width: 100%;
+    }
+
+    /* Ajustes del mapa insertado mediante iframe.
+       Garantiza que ocupe todo el ancho disponible
+       y elimina el borde exterior. */
+    .mapa iframe {
+        width: 0;
+        min-width: 100% !important;
+        border: none;
+    }
+
+</style>
+</head>
+
+<body>
+
+<!-- =================================================
+     2. CONTENEDOR PRINCIPAL
+
+     Agrupa todos los elementos visibles de la página:
+     cabecera, descripción, botones y mapa.
+================================================== -->
+
+<div class="contenedor">
+
+    <!-- =================================================
+         3. CABECERA DE LA PÁGINA
+
+         Incluye el título del proyecto, la fecha de
+         referencia de los datos y el logotipo institucional.
+         Finalmente solo pongo un texto genérico del documento para que compense
+         el espacio a la izquierda del logo porque quiero que salga título y subtítulo 
+         con fecha de datos en la imagen que se descarga, y para ello tienen que estar en DTW.
+         El archivo del logo debe estar en la misma carpeta
+         que este index.html.        
+    ================================================== -->
+
+    <div class="cabecera">
+
+        <div>
+            <h1>Envejecimiento en red. Estadísticas sobre residencias.</h1>
+             <!-- <h4>Datos de diciembre de 2025</h4> -->
+        </div>
+
+        <img src="logo.png" alt="Logo de Envejecimiento en red">
+
+    </div>
+
+    <!-- =================================================
+         4. TEXTO INFORMATIVO
+
+         Instrucciones para el usuario sobre el funcionamiento
+         de los botones y la selección de categorías.
+         Se puede modificar libremente el texto.
+    ================================================== -->
+
+    <p class="descripcion">
+        Pulse en los botones para filtrar el mapa por provincias o por Comunidad Autónoma.
+    </p>
+
+    <!-- =================================================
+         5. BOTONES DE SELECCIÓN DE CATEGORÍAS
+
+         Cada botón permite visualizar un mapa diferente,
+         correspondiente a un intervalo de tamaño de centro.
+
+         La función cambiarMapa() recibe:
+         - El identificador de la categoría.
+         - El propio botón que se ha pulsado.
+
+         La clase "activo" identifica el botón seleccionado.
+    ================================================== -->
+
+    <div class="botones">
+
+        <!-- Categoría 1: mapa de provincias (seleccionada inicialmente) -->
+        <button class="activo"
+        onclick="cambiarMapa('provincia', this)">
+            Provincias
+        </button>
+
+        <!-- Categoría 2: mapa de ccaa -->
+        <button
+        onclick="cambiarMapa('ccaa', this)">
+            CCAA
+        </button>
+
+    </div>
+
+    <!-- =================================================
+         6. MAPA INTERACTIVO DE DATAWRAPPER
+
+         El mapa se inserta dentro de un iframe.
+         Inicialmente se muestra la primera categoría.
+
+         El identificador "mapa" permite que JavaScript
+         sustituya su contenido cuando se pulsa otro botón.
+
+         Para cambiar el mapa inicial, hay que modificar
+         la dirección URL del atributo src.
+    ================================================== -->
+
+    <div class="mapa">
+
+        <iframe
+            id="mapa"
+            src="https://datawrapper.dwcdn.net/9lvpe/1/"
+            title="Mapa interactivo por provincias"
+            scrolling="no"
+            frameborder="0"
+            style="width: 0; min-width: 100% !important; border: none;"
+            height="460">
+        </iframe>
+
+    </div>
+
+</div>
+
+<!-- =================================================
+     7. FUNCIONES JAVASCRIPT
+
+     Controlan la interactividad de la página:
+     - Adaptación automática de la altura del mapa.
+     - Asociación de cada categoría con su mapa.
+     - Sustitución del mapa al pulsar los botones.
+     - Actualización del botón seleccionado.
+================================================== -->
+
+<script>
+
+// -------------------------------------------------
+// 7.1. AJUSTE AUTOMÁTICO DE LA ALTURA DEL MAPA
+//
+// Datawrapper envía un mensaje con la altura que
+// necesita cada mapa para visualizarse correctamente.
+//
+// Este código recibe ese mensaje y actualiza la altura
+// del iframe correspondiente.
+//
+// Evita espacios en blanco excesivos o que el mapa
+// aparezca cortado verticalmente.
+// -------------------------------------------------
+
+window.addEventListener("message", function(event) {
+
+    if (typeof event.data["datawrapper-height"] !== "undefined") {
+
+        const iframes = document.querySelectorAll("iframe");
+
+        for (const chartId in event.data["datawrapper-height"]) {
+
+            for (let i = 0; i < iframes.length; i++) {
+
+                if (iframes[i].contentWindow === event.source) {
+
+                    iframes[i].style.height =
+                        event.data["datawrapper-height"][chartId] + "px";
+
+                }
+            }
+        }
+    }
+});
+
+// -------------------------------------------------
+// 7.2. RELACIÓN ENTRE CATEGORÍAS Y MAPAS
+//
+// Se establece qué dirección URL corresponde a cada
+// categoría de tamaño de centro.
+//
+// Para actualizar un mapa hay que sustituir su URL
+// por la nueva dirección publicada en Datawrapper.
+//
+// Para añadir una categoría hay que incorporar aquí
+// un nuevo identificador y su correspondiente URL.
+// -------------------------------------------------
+
+const mapas = {
+
+    provincias: "https://datawrapper.dwcdn.net/9lvpe/1/",
+
+    "ccaa": "https://datawrapper.dwcdn.net/5IEXe/1/",
+
+};
+
+// -------------------------------------------------
+// 7.3. FUNCIÓN PARA CAMBIAR DE MAPA
+// Se ejecuta cuando el usuario pulsa cualquiera
+// de los botones de selección.
+//
+// PASOS QUE REALIZA:
+//
+// 1. Identifica la categoría seleccionada.
+// 2. Sustituye el mapa visible por el correspondiente
+//    a esa categoría.
+// 3. Desactiva visualmente todos los botones.
+// 4. Marca como activo el botón seleccionado.
+// -------------------------------------------------
+
+function cambiarMapa(categoria, boton) {
+
+    // Sustituye la dirección del mapa mostrado
+    document.getElementById("mapa").src = mapas[categoria];
+
+    // Elimina la selección anterior de todos los botones
+    document.querySelectorAll(".botones button")
+        .forEach(b => b.classList.remove("activo"));
+
+    // Marca como activo el botón que se acaba de pulsar
+    boton.classList.add("activo");
+
+}
+
+</script>
+
+</body>
+</html>
